@@ -1,0 +1,1 @@
+Sample single file for automated upload testing.

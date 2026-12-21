@@ -221,3 +221,9 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Mac files
+.DS_store
+
+# Robot logs
+results/

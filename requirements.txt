@@ -1,0 +1,4 @@
+robotframework>=7.0
+robotframework-browser>=18.0.0
+robotframework-requests>=0.9.7
+robotframework-pabot>=2.18.0
