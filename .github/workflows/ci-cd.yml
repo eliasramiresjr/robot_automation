@@ -1,0 +1,138 @@
+name: Robot Framework CI/CD
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+    inputs:
+      browser:
+        description: "Playwright browser engine"
+        required: false
+        default: "chromium"
+        type: choice
+        options:
+          - chromium
+          - firefox
+          - webkit
+      tags:
+        description: "Optional Robot tag filter (e.g. smoke)"
+        required: false
+        default: ""
+        type: string
+      processes:
+        description: "Number of Pabot parallel processes"
+        required: false
+        default: "4"
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  e2e-tests:
+    name: E2E Tests (${{ inputs.browser || 'chromium' }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: "pip"
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Install Python dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Initialize Robot Browser and Playwright dependencies
+        run: rfbrowser init --with-deps "${{ inputs.browser || 'chromium' }}"
+
+      - name: Dry-run syntax and keyword check
+        run: robot --dryrun --outputdir results/dryrun tests/
+
+      - name: Run E2E tests with Pabot (headless)
+        env:
+          TARGET_BROWSER: ${{ inputs.browser || 'chromium' }}
+          TEST_TAGS: ${{ inputs.tags || '' }}
+          PABOT_PROCESSES: ${{ inputs.processes || '4' }}
+        run: |
+          TAG_ARGS=""
+          if [ -n "$TEST_TAGS" ]; then
+            TAG_ARGS="-i $TEST_TAGS"
+          fi
+          pabot --processes "$PABOT_PROCESSES" \
+            -d results \
+            -v HEADLESS:True \
+            -v BROWSER:"$TARGET_BROWSER" \
+            $TAG_ARGS \
+            tests/
+
+      - name: Upload Robot Framework results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: robot-results
+          path: results/
+          retention-days: 14
+
+  deploy-report:
+    name: Publish Report to GitHub Pages
+    needs: e2e-tests
+    if: always() && github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+
+    permissions:
+      pages: write
+      id-token: write
+
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+
+    steps:
+      - name: Download test results artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: robot-results
+          path: public
+
+      - name: Create index redirect to report.html
+        run: |
+          if [ -f public/report.html ]; then
+            cat << 'EOF' > public/index.html
+          <!DOCTYPE html>
+          <html lang="en">
+          <head>
+            <meta charset="UTF-8" />
+            <meta http-equiv="refresh" content="0; url=./report.html" />
+            <title>Robot Framework Test Report</title>
+          </head>
+          <body>
+            <p>Redirecting to <a href="./report.html">report.html</a>...</p>
+          </body>
+          </html>
+          EOF
+          fi
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: public
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

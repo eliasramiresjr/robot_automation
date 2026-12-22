@@ -129,3 +129,22 @@ Após a execução, os arquivos são gerados na pasta `results/`:
 - `results/output.xml` — saída estruturada para integrações CI/CD
 - `results/playwright-log.txt` — log interno do Playwright
 - `results/test_report.md` — relatório consolidado em Markdown (gerado pelo agente `robot-test-runner`)
+
+---
+
+## CI/CD (GitHub Actions)
+
+O workflow [ci-cd.yml](.github/workflows/ci-cd.yml) automatiza a validação, execução dos testes e publicação dos relatórios:
+
+- **Gatilhos**:
+  - `push` e `pull_request` na branch `main`
+  - `workflow_dispatch`: execução manual permitindo escolher `browser` (`chromium`, `firefox`, `webkit`), `tags` (ex.: `smoke`) e `processes` (paralelismo do Pabot)
+- **CI (`e2e-tests`)**:
+  1. Configura Python 3.11, Node.js 20 e instala `requirements.txt`
+  2. Inicializa o Playwright com dependências de sistema (`rfbrowser init --with-deps`)
+  3. Executa validação estática (`robot --dryrun --outputdir results/dryrun tests/`)
+  4. Roda a suíte em paralelo com Pabot em modo headless (`-v HEADLESS:True`)
+  5. Publica a pasta `results/` como artifact (`robot-results`) mesmo em caso de falha
+- **CD (`deploy-report`)**:
+  - Em execuções na branch `main` (exceto PRs), publica os relatórios (`report.html` e `log.html`) no **GitHub Pages**.
+  - *Pré-requisito no GitHub*: em **Settings → Pages → Build and deployment**, selecione **Source: GitHub Actions**.
