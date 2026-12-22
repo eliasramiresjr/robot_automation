@@ -26,7 +26,7 @@ on:
       processes:
         description: "Number of Pabot parallel processes"
         required: false
-        default: "4"
+        default: "2"
         type: string
 
 permissions:
@@ -68,7 +68,7 @@ jobs:
         env:
           TARGET_BROWSER: ${{ inputs.browser || 'chromium' }}
           TEST_TAGS: ${{ inputs.tags || '' }}
-          PABOT_PROCESSES: ${{ inputs.processes || '4' }}
+          PABOT_PROCESSES: ${{ inputs.processes || '2' }}
         run: |
           TAG_ARGS=""
           if [ -n "$TEST_TAGS" ]; then
@@ -78,6 +78,7 @@ jobs:
             -d results \
             -v HEADLESS:True \
             -v BROWSER:"$TARGET_BROWSER" \
+            -v DEFAULT_TIMEOUT:30s \
             $TAG_ARGS \
             tests/
 
