@@ -12,7 +12,7 @@ Search Wikipedia
 
 Verify Wikipedia Results Contain
     [Arguments]    ${expected_text}
-    Wait For Elements State    ${WIKI_RESULTS} >> a    visible
+    Wait For Elements State    ${WIKI_RESULTS} >> a >> nth=0    visible
     Get Text    ${WIKI_RESULTS}    contains    ${expected_text}
 
 Verify Dynamic Button Text
@@ -45,7 +45,18 @@ Verify Field2 Value
     Get Text    ${FIELD2_INPUT}    ==    ${expected_value}
 
 Drag Element To Target
-    Drag And Drop    ${DRAG_SOURCE}    ${DROP_TARGET}
+    Scroll To Element    ${DRAG_SOURCE}
+    Scroll To Element    ${DROP_TARGET}
+    ${src}=    Get BoundingBox    ${DRAG_SOURCE}
+    ${dst}=    Get BoundingBox    ${DROP_TARGET}
+    ${src_x}=    Evaluate    ${src}[x] + ${src}[width] / 2
+    ${src_y}=    Evaluate    ${src}[y] + ${src}[height] / 2
+    ${dst_x}=    Evaluate    ${dst}[x] + ${dst}[width] / 2
+    ${dst_y}=    Evaluate    ${dst}[y] + ${dst}[height] / 2
+    Mouse Move    ${src_x}    ${src_y}
+    Mouse Button    down
+    Mouse Move    ${dst_x}    ${dst_y}    steps=10
+    Mouse Button    up
 
 Verify Drop Target Text
     [Arguments]    ${expected_text}
@@ -56,12 +67,13 @@ Verify Slider Initial Amount
     Get Text    ${SLIDER_AMOUNT}    ==    ${expected_amount}
 
 Move Slider Min Handle Right
+    Scroll To Element    ${SLIDER_HANDLE_MIN}
     ${box}=    Get BoundingBox    ${SLIDER_HANDLE_MIN}
     ${start_x}=    Evaluate    ${box}[x] + ${box}[width] / 2
     ${start_y}=    Evaluate    ${box}[y] + ${box}[height] / 2
     Mouse Move    ${start_x}    ${start_y}
     Mouse Button    down
-    Mouse Move    ${start_x + 40}    ${start_y}
+    Mouse Move    ${start_x + 40}    ${start_y}    steps=10
     Mouse Button    up
 
 Verify Slider Amount Changed From

@@ -33,7 +33,8 @@ Click New Tab Button And Verify New Tab Opened
     Switch Page    ${main_ids}[0]
 
 Click Popup Windows Button And Verify Popup Opened
-    ${promise}=    Promise To    Wait For New Page
+    ${main_ids}=    Get Page Ids
     Click    ${POPUP_BTN}
-    ${popup_id}=    Wait For    ${promise}
+    ${popup_id}=    Switch Page    NEW
     Should Not Be Empty    ${popup_id}
+    Switch Page    ${main_ids}[0]

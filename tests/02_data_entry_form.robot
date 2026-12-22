@@ -12,10 +12,10 @@ Fill Out Personal Information And Select Gender
     [Tags]    smoke
     When the user enters "Maria Silva" in the Name field
     And the user enters "maria.silva@example.com" in the Email field
-    And the user enters "11999998888" in the Phone field
+    And the user enters "1199999888" in the Phone field
     And the user enters "123 Flower Street, New York" in the Address field
     And the user selects the "Female" gender radio button
-    Then all personal information fields should retain "Maria Silva", "maria.silva@example.com", "11999998888", "123 Flower Street, New York"
+    Then all personal information fields should retain "Maria Silva", "maria.silva@example.com", "1199999888", "123 Flower Street, New York"
     And the "Female" gender option should be selected
 
 Select And Deselect Days Of The Week Checkboxes
