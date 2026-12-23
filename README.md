@@ -138,12 +138,12 @@ O workflow [ci-cd.yml](.github/workflows/ci-cd.yml) automatiza a validação, ex
 
 - **Gatilhos**:
   - `push` e `pull_request` na branch `main`
-  - `workflow_dispatch`: execução manual permitindo escolher `browser` (`chromium`, `firefox`, `webkit`), `tags` (ex.: `smoke`) e `processes` (paralelismo do Pabot)
+  - `workflow_dispatch`: execução manual permitindo escolher `browser` (`chromium`, `firefox`, `webkit`) e `tags` (ex.: `smoke`)
 - **CI (`e2e-tests`)**:
   1. Configura Python 3.11, Node.js 20 e instala `requirements.txt`
   2. Inicializa o Playwright com dependências de sistema (`rfbrowser init --with-deps`)
   3. Executa validação estática (`robot --dryrun --outputdir results/dryrun tests/`)
-  4. Roda a suíte em paralelo com Pabot em modo headless (`-v HEADLESS:True`)
+  4. Roda a suíte sequencialmente com `robot` em modo headless (`-v HEADLESS:True`)
   5. Publica a pasta `results/` como artifact (`robot-results`) mesmo em caso de falha
 - **CD (`deploy-report`)**:
   - Em execuções na branch `main` (exceto PRs), publica os relatórios (`report.html` e `log.html`) no **GitHub Pages**.

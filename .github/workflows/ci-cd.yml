@@ -23,11 +23,6 @@ on:
         required: false
         default: ""
         type: string
-      processes:
-        description: "Number of Pabot parallel processes"
-        required: false
-        default: "2"
-        type: string
 
 permissions:
   contents: read
@@ -51,7 +46,7 @@ jobs:
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: "20"
+          node-version: "24"
 
       - name: Install Python dependencies
         run: |
@@ -64,17 +59,16 @@ jobs:
       - name: Dry-run syntax and keyword check
         run: robot --dryrun --outputdir results/dryrun tests/
 
-      - name: Run E2E tests with Pabot (headless)
+      - name: Run E2E tests with Robot (headless)
         env:
           TARGET_BROWSER: ${{ inputs.browser || 'chromium' }}
           TEST_TAGS: ${{ inputs.tags || '' }}
-          PABOT_PROCESSES: ${{ inputs.processes || '2' }}
         run: |
           TAG_ARGS=""
           if [ -n "$TEST_TAGS" ]; then
             TAG_ARGS="-i $TEST_TAGS"
           fi
-          pabot --processes "$PABOT_PROCESSES" \
+          robot \
             -d results \
             -v HEADLESS:True \
             -v BROWSER:"$TARGET_BROWSER" \
